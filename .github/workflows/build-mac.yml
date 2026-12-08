@@ -1,0 +1,55 @@
+name: Build macOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Configure (universal build for Apple Silicon and Intel)"
+        run: >
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          -DGRANULARLOGIC_COPY_AFTER_BUILD=OFF
+
+      - name: Build AU, VST3 and standalone app
+        run: cmake --build build --config Release --target GranularLogic_AU GranularLogic_VST3 GranularLogic_Standalone -j 4
+
+      - name: Ad-hoc sign
+        run: |
+          A=build/GranularLogic_artefacts/Release
+          codesign --force --deep --sign - "$A/AU/GranularLogic.component"
+          codesign --force --deep --sign - "$A/VST3/GranularLogic.vst3"
+          codesign --force --deep --sign - "$A/Standalone/GranularLogic.app"
+          lipo -info "$A/AU/GranularLogic.component/Contents/MacOS/GranularLogic"
+
+      - name: Validate the Audio Unit with Apple's auval
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/GranularLogic_artefacts/Release/AU/GranularLogic.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 2
+          auval -v aumu Tmt1 Tmau | tail -40
+          auval -v aumu Tmt1 Tmau | grep -q "AU VALIDATION SUCCEEDED"
+
+      - name: Package
+        run: |
+          A=build/GranularLogic_artefacts/Release
+          P=dist/GranularLogic-macOS
+          mkdir -p "$P"
+          cp -R "$A/AU/GranularLogic.component" "$A/VST3/GranularLogic.vst3" "$A/Standalone/GranularLogic.app" "$P/"
+          cp "packaging/mac/Install GranularLogic.command" "packaging/mac/READ ME FIRST.txt" "$P/"
+          chmod +x "$P/Install GranularLogic.command"
+          cd dist && ditto -c -k --sequesterRsrc --keepParent GranularLogic-macOS GranularLogic-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GranularLogic-macOS
+          path: dist/GranularLogic-macOS.zip
+          retention-days: 30

@@ -1,0 +1,3 @@
+// MinGW only: request Common Controls v6 (TaskDialogIndirect) for the plug-in DLL
+// ID 2 = ISOLATIONAWARE_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST
+2 24 "common_controls.manifest"

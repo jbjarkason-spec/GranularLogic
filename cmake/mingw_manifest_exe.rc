@@ -1,0 +1,3 @@
+// MinGW only: request Common Controls v6 (TaskDialogIndirect) for the standalone app
+// ID 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST
+1 24 "common_controls.manifest"

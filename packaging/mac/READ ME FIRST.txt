@@ -1,0 +1,21 @@
+GranularLogic for macOS (Apple Silicon and Intel)
+=================================================
+
+Install (one time):
+  1. Open Terminal (Applications > Utilities > Terminal).
+  2. Type:  bash   followed by a space, then drag "Install GranularLogic.command" into the Terminal window.
+  3. Press Return.
+
+  (Double-clicking the .command file may be blocked because it was downloaded; running it with "bash" as above always works.)
+
+This installs:
+  - GranularLogic.component (Audio Unit) for Logic Pro and GarageBand
+  - GranularLogic.vst3 for Ableton Live, Cubase, Bitwig, Reaper and other VST3 hosts
+  - GranularLogic.app, a standalone version
+
+In Logic Pro: create a Software Instrument track, click the Instrument slot,
+then AU Instruments > GranularLogic > GranularLogic.
+If it isn't listed: Logic Pro > Settings > Plug-in Manager > Reset & Rescan Selection.
+
+The plug-in is not notarised by Apple, so the installer removes macOS's download quarantine flag
+from the installed files. Without that step macOS reports it as coming from an unidentified developer.

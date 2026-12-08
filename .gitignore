@@ -1,0 +1,5 @@
+build/
+build-win/
+render_out/
+*.zip
+.DS_Store
