@@ -6,7 +6,7 @@ on:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Intel runner (arm64 runners are capacity-limited); still builds a universal arm64+x86_64 binary
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
