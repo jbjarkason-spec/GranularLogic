@@ -40,16 +40,18 @@ jobs:
 
       - name: Package
         run: |
+          V=$(sed -n 's/^project(GranularLogic VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "GL_VERSION=$V" >> "$GITHUB_ENV"
           A=build/GranularLogic_artefacts/Release
-          P=dist/GranularLogic-macOS
+          P=dist/GranularLogic-$V-macOS
           mkdir -p "$P"
           cp -R "$A/AU/GranularLogic.component" "$A/VST3/GranularLogic.vst3" "$A/Standalone/GranularLogic.app" "$P/"
           cp "packaging/mac/Install GranularLogic.command" "packaging/mac/READ ME FIRST.txt" "$P/"
           chmod +x "$P/Install GranularLogic.command"
-          cd dist && ditto -c -k --sequesterRsrc --keepParent GranularLogic-macOS GranularLogic-macOS.zip
+          cd dist && ditto -c -k --sequesterRsrc --keepParent "GranularLogic-$V-macOS" "GranularLogic-$V-macOS.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GranularLogic-macOS
-          path: dist/GranularLogic-macOS.zip
+          name: GranularLogic-${{ env.GL_VERSION }}-macOS
+          path: dist/GranularLogic-${{ env.GL_VERSION }}-macOS.zip
           retention-days: 30
