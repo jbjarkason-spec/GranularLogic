@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "UI/Pages.h"
+#include "UI/AdvancedPage.h"
 #include "Presets.h"
 #include "UI/WaveView.h"
 
@@ -45,11 +46,12 @@ TransmuteEditor::TransmuteEditor (TransmuteProcessor& p)
     filterEnv = std::make_unique<FilterEnvPage> (p);
     modPage   = std::make_unique<ModPage> (p);
     arpFx     = std::make_unique<ArpFxPage> (p);
-    pages = { perform.get(), sources.get(), filterEnv.get(), modPage.get(), arpFx.get() };
+    advanced  = std::make_unique<AdvancedPage> (p);
+    pages = { perform.get(), advanced.get(), sources.get(), filterEnv.get(), modPage.get(), arpFx.get() };
     for (auto* pg : pages) addChildComponent (pg);
 
-    const char* names[] = { "PERFORM", "SOURCES", "FILTER / ENV", "MOD", "ARP / FX" };
-    for (int i = 0; i < 5; ++i)
+    const char* names[] = { "PERFORM", "ADVANCED", "SOURCES", "FILTER / ENV", "MOD", "ARP / FX" };
+    for (int i = 0; i < 6; ++i)
     {
         auto& t = tabs[(size_t) i];
         t.setButtonText (names[i]);
@@ -101,7 +103,7 @@ TransmuteEditor::TransmuteEditor (TransmuteProcessor& p)
     addAndMakeVisible (memLabel);
 
     setLookAndFeel (&look);   // after all children exist, so every widget picks it up
-    setSize (1100, 760);
+    setSize (1180, 760);
     showPage (0);
     refreshPresetUI();
     refreshUndoButtons();
@@ -117,7 +119,7 @@ TransmuteEditor::~TransmuteEditor()
 void TransmuteEditor::showPage (int index)
 {
     currentPage = index;
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 6; ++i)
     {
         pages[(size_t) i]->setVisible (i == index);
         tabs[(size_t) i].setToggleState (i == index, juce::dontSendNotification);
@@ -136,6 +138,7 @@ void TransmuteEditor::refreshPresetUI()
     presetBox.setSelectedId (proc.getCurrentProgram() + 1, juce::dontSendNotification);
     perform->refresh();
     modPage->refresh();
+    advanced->refresh();
 }
 
 void TransmuteEditor::refreshUndoButtons()
@@ -215,8 +218,8 @@ void TransmuteEditor::resized()
     memLabel.setBounds (header.removeFromRight (80).withSizeKeepingCentre (80, 20));
     header.removeFromRight (6);
 
-    const int tw = std::min (120, header.getWidth() / 5);
-    auto tabArea = header.withSizeKeepingCentre (tw * 5, 32);
+    const int tw = std::min (120, header.getWidth() / 6);
+    auto tabArea = header.withSizeKeepingCentre (tw * 6, 32);
     for (auto& t : tabs) t.setBounds (tabArea.removeFromLeft (tw).reduced (2, 0));
 
     for (auto* pg : pages) pg->setBounds (r);

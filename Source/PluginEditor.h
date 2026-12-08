@@ -5,7 +5,7 @@
 
 namespace tmt
 {
-class PerformPage; class SourcesPage; class FilterEnvPage; class ModPage; class ArpFxPage;
+class PerformPage; class SourcesPage; class FilterEnvPage; class ModPage; class ArpFxPage; class AdvancedPage;
 
 class TransmuteEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
@@ -33,8 +33,9 @@ private:
     std::unique_ptr<FilterEnvPage> filterEnv;
     std::unique_ptr<ModPage> modPage;
     std::unique_ptr<ArpFxPage> arpFx;
-    std::array<juce::Component*, 5> pages {};
-    std::array<juce::TextButton, 5> tabs;
+    std::unique_ptr<AdvancedPage> advanced;
+    std::array<juce::Component*, 6> pages {};
+    std::array<juce::TextButton, 6> tabs;
 
     juce::ComboBox presetBox;
     juce::TextButton prevBtn { "<" }, nextBtn { ">" };

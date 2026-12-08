@@ -7,6 +7,7 @@
 #include "../Source/PluginEditor.h"
 #include "../Source/Presets.h"
 #include "../Source/UI/Pages.h"
+#include "../Source/UI/AdvancedPage.h"
 
 using namespace tmt;
 
@@ -36,7 +37,7 @@ int main (int argc, char** argv)
         proc.loadPreset (2);
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
         auto* te = dynamic_cast<TransmuteEditor*> (ed.get());
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < 6; ++i)
         {
             te->showPage (i);
             auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
@@ -47,7 +48,7 @@ int main (int argc, char** argv)
         }
         // sample view: switch C to granular, zoom the small view, then open + zoom the large overlay
         proc.apvts.getParameter (srcId (2, "on"))->setValueNotifyingHost (1.0f);
-        te->showPage (1);
+        te->showPage (2);
         std::function<juce::Component* (juce::Component*, std::function<bool (juce::Component*)>)> find;
         find = [&find] (juce::Component* c, std::function<bool (juce::Component*)> pred) -> juce::Component*
         {
@@ -55,6 +56,21 @@ int main (int argc, char** argv)
             for (auto* ch : c->getChildren()) if (auto* r = find (ch, pred)) return r;
             return nullptr;
         };
+        // Advanced page: every top / middle / bottom view
+        te->showPage (1);
+        if (auto* adv = dynamic_cast<AdvancedPage*> (find (ed.get(), [] (juce::Component* c) { return dynamic_cast<AdvancedPage*> (c) != nullptr; })))
+        {
+            const int combos[][3] = { { 0, 0, 0 }, { 1, 2, 1 }, { 3, 1, 2 }, { 5, 3, 0 } };
+            for (int k = 0; k < 4; ++k)
+            {
+                adv->selectViews (combos[k][0], combos[k][1], combos[k][2]);
+                auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+                auto f = outDir.getChildFile ("advanced" + juce::String (k) + ".png"); f.deleteFile();
+                juce::FileOutputStream fos (f); juce::PNGImageFormat().writeImageToStream (img, fos);
+            }
+        }
+
+        te->showPage (2);
         if (auto* wv = dynamic_cast<WaveView*> (find (ed.get(), [] (juce::Component* c) { auto* w = dynamic_cast<WaveView*> (c); return w != nullptr && w->isVisible(); })))
             wv->zoomBy (0.25, 0.5);
         auto snap = [&] (const juce::String& name)
@@ -72,7 +88,7 @@ int main (int argc, char** argv)
             set (srcId (2, "on"), 1.0f); set (srcId (2, "type"), (float) stSampler); set (srcId (2, "start"), 0.2f); set (srcId (2, "end"), 0.65f);
             set (srcId (2, "loop"), 1.0f); set (srcId (2, "reverse"), 1.0f);
             std::unique_ptr<juce::AudioProcessorEditor> ed2 (p2.createEditor());
-            dynamic_cast<TransmuteEditor*> (ed2.get())->showPage (1);
+            dynamic_cast<TransmuteEditor*> (ed2.get())->showPage (2);
             auto snap2 = [&] (const juce::String& name)
             {
                 auto img = ed2->createComponentSnapshot (ed2->getLocalBounds(), true, 1.0f);
@@ -87,7 +103,7 @@ int main (int argc, char** argv)
                 set3 (srcId (2, "on"), 1.0f); set3 (srcId (2, "type"), (float) stGranSample); set3 (srcId (2, "start"), 0.15f); set3 (srcId (2, "end"), 0.8f);
                 set3 (srcId (2, "loop"), 1.0f); set3 (srcId (2, "speed"), 0.25f);
                 std::unique_ptr<juce::AudioProcessorEditor> ed3 (p3.createEditor());
-                dynamic_cast<TransmuteEditor*> (ed3.get())->showPage (1);
+                dynamic_cast<TransmuteEditor*> (ed3.get())->showPage (2);
                 auto snap3 = [&] (const juce::String& name)
                 {
                     auto img = ed3->createComponentSnapshot (ed3->getLocalBounds(), true, 1.0f);
